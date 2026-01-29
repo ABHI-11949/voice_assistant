@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .assistant-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .voice-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .mic-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #0072ff, #00c6ff);
+            border: none;
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 114, 255, 0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 114, 255, 0.7);
+        }
+        
+        .mic-button.listening {
+            background: linear-gradient(145deg, #ff416c, #ff4b2b);
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 65, 108, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0); }
+        }
+        
+        .mic-status {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            height: 24px;
+        }
+        
+        .commands-section {
+            margin-top: 20px;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #00c6ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .command-list {
+            list-style-type: none;
+        }
+        
+        .command-list li {
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #00c6ff;
+            transition: transform 0.2s;
+        }
+        
+        .command-list li:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .command-icon {
+            color: #00c6ff;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .response-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .response-display {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .response-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-query {
+            color: #00c6ff;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .assistant-reply {
+            color: #fff;
+            opacity: 0.9;
+        }
+        
+        .time-stamp {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        
+        .phone-contacts {
+            margin-top: 25px;
+        }
+        
+        .contact-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .contact-card {
+            background: rgba(0, 198, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            border: 1px solid rgba(0, 198, 255, 0.2);
+        }
+        
+        .contact-name {
+            font-weight: bold;
+            color: #00c6ff;
+        }
+        
+        .contact-number {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .assistant-section, .response-section {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> AI Voice Assistant</h1>
+            <p class="tagline">Your personal voice-controlled assistant powered by AI</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="assistant-section">
+                <div class="voice-controls">
+                    <button id="micButton" class="mic-button">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <div id="micStatus" class="mic-status">Click microphone to start</div>
+                </div>
+                
+                <div class="commands-section">
+                    <h2><i class="fas fa-list"></i> Available Commands</h2>
+                    <ul class="command-list">
+                        <li><i class="fas fa-play command-icon"></i> "Play [song name]" - Play music on YouTube</li>
+                        <li><i class="far fa-calendar command-icon"></i> "Date" - Get today's date</li>
+                        <li><i class="far fa-clock command-icon"></i> "Time" - Get current time</li>
+                        <li><i class="fas fa-walking command-icon"></i> "Move [dance/workout]" - Play movement videos</li>
+                        <li><i class="fas fa-user command-icon"></i> "Who is [person]" - Get Wikipedia summary</li>
+                        <li><i class="fas fa-phone command-icon"></i> "Phone number of [contact]" - Get contact details</li>
+                    </ul>
+                </div>
+                
+                <div class="phone-contacts">
+                    <h2><i class="fas fa-address-book"></i> Phone Contacts</h2>
+                    <div class="contact-list">
+                        <div class="contact-card">
+                            <div class="contact-name">Ravi</div>
+                            <div class="contact-number">+1234567890</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-name">Abhi</div>
+                            <div class="contact-number">+1234567890</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-name">Abhishek</div>
+                            <div class="contact-number">+1234567890</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="response-section">
+                <h2><i class="fas fa-comments"></i> Assistant Responses</h2>
+                <div id="responseDisplay" class="response-display">
+                    <div class="response-item">
+                        <div class="user-query">Assistant started</div>
+                        <div class="assistant-reply">Hello! I'm your AI voice assistant. Click the microphone button and give me a command.</div>
+                        <div class="time-stamp">Just now</div>
+                    </div>
+                </div>
+                
+                <h2><i class="fas fa-info-circle"></i> How to Use</h2>
+                <ul class="command-list">
+                    <li><i class="fas fa-microphone command-icon"></i> Click the microphone button to start/stop listening</li>
+                    <li><i class="fas fa-volume-up command-icon"></i> Speak clearly and at a normal pace</li>
+                    <li><i class="fas fa-lightbulb command-icon"></i> Use commands from the list for best results</li>
+                    <li><i class="fas fa-redo command-icon"></i> Allow microphone access when prompted by browser</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>AI Voice Assistant | Powered by Speech Recognition & Python Backend</p>
+            <p>Note: This frontend simulates the voice assistant. For full functionality, run with Python backend.</p>
+        </div>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const micButton = document.getElementById('micButton');
+        const micStatus = document.getElementById('micStatus');
+        const responseDisplay = document.getElementById('responseDisplay');
+        
+        // State variables
+        let isListening = false;
+        let recognition;
+        
+        // Initialize speech recognition if available
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = function() {
+                isListening = true;
+                micButton.classList.add('listening');
+                micStatus.textContent = "Listening... Speak now";
+                addResponse("Listening started", "I'm listening to your command...");
+            };
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                console.log("You said: " + transcript);
+                
+                // Process the command
+                processCommand(transcript);
+                
+                // Add to response display
+                addResponse(transcript, "Processing your command...");
+            };
+            
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error", event.error);
+                micStatus.textContent = "Error: " + event.error;
+                addResponse("Recognition Error", "Sorry, I didn't catch that. Please try again.");
+            };
+            
+            recognition.onend = function() {
+                isListening = false;
+                micButton.classList.remove('listening');
+                micStatus.textContent = "Click microphone to start";
+            };
+        } else {
+            micStatus.textContent = "Speech recognition not supported in this browser";
+            micButton.disabled = true;
+            addResponse("Browser Compatibility", "Speech recognition is not supported in your browser. Try Chrome or Edge.");
+        }
+        
+        // Toggle listening state
+        micButton.addEventListener('click', function() {
+            if (!recognition) {
+                addResponse("Error", "Speech recognition is not available in your browser.");
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error("Recognition start error:", error);
+                    micStatus.textContent = "Error starting recognition";
+                }
+            }
+        });
+        
+        // Process voice commands
+        function processCommand(command) {
+            let response = "";
+            
+            // Play command
+            if (command.includes('play')) {
+                const song = command.replace('play', '').trim();
+                response = `Playing "${song}" on YouTube`;
+                addResponse(command, response);
+                // In a real implementation, this would call the Python backend
+                simulateExternalAction(`Playing: ${song}`);
+            }
+            
+            // Date command
+            else if (command.includes('date')) {
+                const date = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const dateString = date.toLocaleDateString('en-US', options);
+                response = `Today's date is ${dateString}`;
+                addResponse(command, response);
+            }
+            
+            // Time command
+            else if (command.includes('time')) {
+                const date = new Date();
+                const timeString = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                response = `The current time is ${timeString}`;
+                addResponse(command, response);
+            }
+            
+            // Move command
+            else if (command.includes('move')) {
+                const moveType = command.replace('move', '').trim();
+                response = `Moving on to ${moveType} videos`;
+                addResponse(command, response);
+                simulateExternalAction(`Searching for: ${moveType}`);
+            }
+            
+            // Who is command
+            else if (command.includes('who is')) {
+                const person = command.replace('who is', '').trim();
+                response = `Getting information about ${person} from Wikipedia`;
+                addResponse(command, response);
+                simulateWikipediaSearch(person);
+            }
+            
+            // Phone number command
+            else if (command.includes('phone number')) {
+                const contacts = {
+                    "ravi": "+1234567890",
+                    "abhi": "+1234567890", 
+                    "abhishek": "+1234567890"
+                };
+                
+                let contactFound = false;
+                for (const [name, number] of Object.entries(contacts)) {
+                    if (command.includes(name)) {
+                        response = `${name.charAt(0).toUpperCase() + name.slice(1)}'s phone number is ${number}`;
+                        addResponse(command, response);
+                        contactFound = true;
+                        break;
+                    }
+                }
+                
+                if (!contactFound) {
+                    response = "I couldn't find that contact in your phone book";
+                    addResponse(command, response);
+                }
+            }
+            
+            // Default response
+            else {
+                response = "I heard: \"" + command + "\". Try saying something like 'play music' or 'what time is it'";
+                addResponse(command, response);
+            }
+            
+            // Speak the response (using browser speech synthesis)
+            speakResponse(response);
+        }
+        
+        // Add response to the display
+        function addResponse(query, reply) {
+            const responseItem = document.createElement('div');
+            responseItem.className = 'response-item';
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            responseItem.innerHTML = `
+                <div class="user-query">${query}</div>
+                <div class="assistant-reply">${reply}</div>
+                <div class="time-stamp">${timeString}</div>
+            `;
+            
+            responseDisplay.prepend(responseItem);
+            
+            // Limit the number of responses shown
+            if (responseDisplay.children.length > 10) {
+                responseDisplay.removeChild(responseDisplay.lastChild);
+            }
+        }
+        
+        // Text-to-speech function
+        function speakResponse(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // Select a voice
+                const voices = speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                    // Prefer a female voice if available
+                    const femaleVoice = voices.find(voice => voice.name.includes('Female') || voice.name.includes('woman') || voice.name.includes('Samantha'));
+                    if (femaleVoice) {
+                        utterance.voice = femaleVoice;
+                    } else {
+                        utterance.voice = voices[0];
+                    }
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Simulate external actions (for demo purposes)
+        function simulateExternalAction(action) {
+            setTimeout(() => {
+                addResponse("System Action", `${action} - This would be handled by the Python backend in a real implementation.`);
+            }, 1500);
+        }
+        
+        // Simulate Wikipedia search
+        function simulateWikipediaSearch(person) {
+            const facts = {
+                "elon musk": "Elon Musk is a business magnate and investor. He is the founder, CEO and chief engineer of SpaceX; angel investor, CEO and product architect of Tesla, Inc.; owner and CEO of Twitter, Inc.; founder of The Boring Company; co-founder of Neuralink and OpenAI; and president of the philanthropic Musk Foundation.",
+                "albert einstein": "Albert Einstein was a German-born theoretical physicist, widely acknowledged to be one of the greatest and most influential physicists of all time. He is best known for developing the theory of relativity, but he also made important contributions to the development of the theory of quantum mechanics.",
+                "marie curie": "Marie Curie was a Polish and naturalized-French physicist and chemist who conducted pioneering research on radioactivity. She was the first woman to win a Nobel Prize, the first person to win a Nobel Prize twice, and the only person to win a Nobel Prize in two scientific fields."
+            };
+            
+            setTimeout(() => {
+                const lowerPerson = person.toLowerCase();
+                if (facts[lowerPerson]) {
+                    addResponse("Wikipedia Result", facts[lowerPerson]);
+                    speakResponse(facts[lowerPerson].substring(0, 150) + "...");
+                } else {
+                    const reply = `Here's what I found about ${person}: ${person} is a notable person with significant achievements in their field.`;
+                    addResponse("Wikipedia Result", reply);
+                    speakResponse(reply);
+                }
+            }, 2000);
+        }
+        
+        // Initialize speech synthesis voices when they become available
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = function() {
+                // Voices are now loaded
+            };
+        }
+        
+        // Demo mode: Simulate some commands on page load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                addResponse("Assistant Ready", "I'm all set! Try saying 'play music', 'what time is it', or 'who is Elon Musk'.");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S - AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --jarvis-blue: #00d4ff;
+            --jarvis-dark: #0a0e17;
+            --jarvis-glass: rgba(255, 255, 255, 0.05);
+            --jarvis-glow: 0 0 15px var(--jarvis-blue);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: radial-gradient(circle at center, #0a0e17 0%, #000000 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background elements */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -2;
+        }
+        
+        .floating-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .floating-element {
+            position: absolute;
+            background: radial-gradient(circle, var(--jarvis-blue) 0%, transparent 70%);
+            opacity: 0.03;
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(100px, 100px) rotate(360deg); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--jarvis-blue), #0077ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: var(--jarvis-glow);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: var(--jarvis-glow); }
+            50% { box-shadow: 0 0 25px var(--jarvis-blue); }
+        }
+        
+        .logo-text h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--jarvis-blue), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+        
+        .logo-text .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: statusPulse 2s infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: var(--jarvis-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--jarvis-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Voice Activation */
+        .voice-activation {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .jarvis-eye {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 25px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .eye-outer {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #001220, #003049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .eye-inner {
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, #000 30%, #001a2e 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .eye-core {
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, var(--jarvis-blue) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(1px);
+            transition: all 0.3s;
+        }
+        
+        .jarvis-eye.listening .eye-core {
+            background: radial-gradient(circle, #ff0000 0%, transparent 70%);
+            animation: listeningGlow 1.5s infinite;
+        }
+        
+        @keyframes listeningGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 0, 0.7); }
+            50% { box-shadow: 0 0 50px rgba(255, 0, 0, 0.9); }
+        }
+        
+        .activation-text {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: var(--jarvis-blue);
+        }
+        
+        /* Quick Commands */
+        .quick-commands {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .command-btn {
+            background: rgba(0, 20, 40, 0.7);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .command-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-3px);
+            border-color: var(--jarvis-blue);
+            box-shadow: var(--jarvis-glow);
+        }
+        
+        .command-btn i {
+            font-size: 1.5rem;
+            color: var(--jarvis-blue);
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 30px;
+        }
+        
+        /* Communication Log */
+        .communication-log {
+            background: var(--jarvis-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .log-display {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .log-entry {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            color: var(--jarvis-blue);
+            font-weight: 500;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-message::before {
+            content: "YOU";
+            background: rgba(0, 212, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .jarvis-response {
+            color: rgba(255, 255, 255, 0.9);
+            margin-left: 20px;
+            padding-left: 15px;
+            border-left: 2px solid var(--jarvis-blue);
+        }
+        
+        .response-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        /* System Status */
+        .system-status {
+            background: var(--jarvis-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .status-item {
+            background: rgba(0, 20, 40, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+        }
+        
+        .status-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--jarvis-blue);
+            margin: 10px 0;
+        }
+        
+        .status-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        /* Bottom Panel */
+        .bottom-panel {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .feature-card {
+            background: var(--jarvis-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            border-color: var(--jarvis-blue);
+            transform: translateY(-5px);
+            box-shadow: var(--jarvis-glow);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--jarvis-blue);
+            margin-bottom: 15px;
+        }
+        
+        /* Weather Widget */
+        .weather-widget {
+            background: var(--jarvis-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .weather-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .temperature {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--jarvis-blue);
+        }
+        
+        /* Audio Visualizer */
+        .audio-visualizer {
+            height: 80px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            margin-top: 20px;
+        }
+        
+        .bar {
+            width: 8px;
+            background: var(--jarvis-blue);
+            border-radius: 4px;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { height: 10px; }
+            50% { height: 40px; }
+        }
+        
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        .bar:nth-child(6) { animation-delay: 0.5s; }
+        .bar:nth-child(7) { animation-delay: 0.6s; }
+        .bar:nth-child(8) { animation-delay: 0.7s; }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .bottom-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .quick-commands,
+            .status-grid,
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logo-text h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quick-commands,
+            .status-grid,
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-lines"></div>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>J.A.R.V.I.S</h1>
+                    <div class="subtitle">Just A Rather Very Intelligent System</div>
+                </div>
+            </div>
+            
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>System Online</span>
+                <span class="time-display" id="timeDisplay">00:00:00</span>
+            </div>
+        </header>
+        
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Control Panel -->
+            <div class="control-panel">
+                <div class="voice-activation">
+                    <div class="jarvis-eye" id="jarvisEye">
+                        <div class="eye-outer">
+                            <div class="eye-inner">
+                                <div class="eye-core"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activation-text" id="activationText">Click to Activate Voice Command</div>
+                    <div class="audio-visualizer" id="audioVisualizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title"><i class="fas fa-bolt"></i> Quick Commands</h3>
+                <div class="quick-commands">
+                    <div class="command-btn" onclick="runCommand('play music')">
+                        <i class="fas fa-music"></i>
+                        <span>Play Music</span>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('what time is it')">
+                        <i class="fas fa-clock"></i>
+                        <span>Check Time</span>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('date')">
+                        <i class="fas fa-calendar"></i>
+                        <span>Today's Date</span>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('weather update')">
+                        <i class="fas fa-cloud-sun"></i>
+                        <span>Weather</span>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('system status')">
+                        <i class="fas fa-server"></i>
+                        <span>System Status</span>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('open news')">
+                        <i class="fas fa-newspaper"></i>
+                        <span>Latest News</span>
+                    </div>
+                </div>
+                
+                <h3 class="panel-title" style="margin-top: 30px;"><i class="fas fa-address-book"></i> Contacts</h3>
+                <div class="quick-commands">
+                    <div class="command-btn" onclick="runCommand('call ravi')">
+                        <i class="fas fa-user"></i>
+                        <span>Ravi</span>
+                        <small>+1234567890</small>
+                    </div>
+                    <div class="command-btn" onclick="runCommand('call abhi')">
+                        <i class="fas fa-user"></i>
+                        <span>Abhi</span>
+                        <small>+1234567890</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Dashboard -->
+            <div class="dashboard">
+                <div class="communication-log">
+                    <div class="log-header">
+                        <h3 class="panel-title"><i class="fas fa-comments"></i> Communication Log</h3>
+                        <button class="command-btn" onclick="clearLog()" style="padding: 8px 15px;">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                    <div class="log-display" id="logDisplay">
+                        <div class="log-entry">
+                            <div class="user-message">System Initialization</div>
+                            <div class="jarvis-response">Hello, I am J.A.R.V.I.S. Online and ready. How may I assist you today?</div>
+                            <div class="response-time">System Startup</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="system-status">
+                    <h3 class="panel-title"><i class="fas fa-chart-bar"></i> System Status</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">CPU Usage</div>
+                            <div class="status-value" id="cpuUsage">12%</div>
+                            <div class="status-progress">
+                                <div class="progress-bar" style="width: 12%; background: var(--jarvis-blue); height: 5px; border-radius: 3px;"></div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Memory</div>
+                            <div class="status-value" id="memoryUsage">64%</div>
+                            <div class="progress-bar" style="width: 64%; background: var(--jarvis-blue); height: 5px; border-radius: 3px;"></div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Response Time</div>
+                            <div class="status-value" id="responseTime">42ms</div>
+                            <div class="progress-bar" style="width: 20%; background: var(--jarvis-blue); height: 5px; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Panel -->
+        <div class="bottom-panel">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h4>Media Control</h4>
+                    <p>Play music, videos, podcasts with voice commands</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h4>Web Search</h4>
+                    <p>Get information from Wikipedia and web sources</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h4>Communication</h4>
+                    <p>Call contacts, send messages, manage calls</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h4>Scheduling</h4>
+                    <p>Manage calendar, set reminders, appointments</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <h4>Environment</h4>
+                    <p>Control smart devices, check weather</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Security</h4>
+                    <p>System monitoring, alerts, security protocols</p>
+                </div>
+            </div>
+            
+            <div class="weather-widget">
+                <h3 class="panel-title"><i class="fas fa-cloud-sun"></i> Weather</h3>
+                <div class="weather-info">
+                    <div>
+                        <div class="temperature" id="temperature">24°C</div>
+                        <div class="weather-condition" id="weatherCondition">Partly Cloudy</div>
+                        <div class="location" id="location">New Delhi, IN</div>
+                    </div>
+                    <div class="weather-icon" id="weatherIcon">
+                        <i class="fas fa-cloud-sun" style="font-size: 3rem; color: var(--jarvis-blue);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Toast -->
+    <div id="notificationToast" style="position: fixed; bottom: 20px; right: 20px; background: rgba(0, 20, 40, 0.9); padding: 15px 20px; border-radius: 10px; border-left: 4px solid var(--jarvis-blue); display: none; z-index: 1000; max-width: 300px; backdrop-filter: blur(10px);">
+        <div style="font-weight: bold; color: var(--jarvis-blue); margin-bottom: 5px;">Notification</div>
+        <div id="notificationMessage"></div>
+    </div>
+    
+    <script>
+        // Initialize floating elements
+        function initFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            for (let i = 0; i < 20; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                const size = Math.random() * 100 + 50;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = Math.random() * 30 + 20;
+                
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                element.style.left = `${x}%`;
+                element.style.top = `${y}%`;
+                element.style.animationDuration = `${duration}s`;
+                element.style.animationDelay = `${Math.random() * 5}s`;
+                
+                container.appendChild(element);
+            }
+        }
+        
+        // Time display
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('timeDisplay').textContent = timeString;
+            
+            // Update system status values randomly (for demo)
+            document.getElementById('cpuUsage').textContent = Math.floor(Math.random() * 30 + 5) + '%';
+            document.getElementById('memoryUsage').textContent = Math.floor(Math.random() * 30 + 50) + '%';
+            document.getElementById('responseTime').textContent = Math.floor(Math.random() * 30 + 30) + 'ms';
+        }
+        
+        // Voice recognition setup
+        let isListening = false;
+        let recognition;
+        
+        function initVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onstart = function() {
+                    isListening = true;
+                    document.getElementById('jarvisEye').classList.add('listening');
+                    document.getElementById('activationText').textContent = "Listening... Speak Now";
+                    showNotification("Voice recognition active", "info");
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    processCommand(transcript);
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error("Speech recognition error", event.error);
+                    document.getElementById('activationText').textContent = "Error: " + event.error;
+                    showNotification("Voice recognition error: " + event.error, "error");
+                    stopListening();
+                };
+                
+                recognition.onend = function() {
+                    stopListening();
+                };
+            } else {
+                document.getElementById('activationText').textContent = "Voice recognition not supported";
+                showNotification("Speech recognition not supported in this browser", "error");
+            }
+        }
+        
+        function toggleListening() {
+            if (!recognition) {
+                showNotification("Speech recognition not available", "error");
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error("Recognition start error:", error);
+                    showNotification("Error starting voice recognition", "error");
+                }
+            }
+        }
+        
+        function stopListening() {
+            isListening = false;
+            document.getElementById('jarvisEye').classList.remove('listening');
+            document.getElementById('activationText').textContent = "Click to Activate Voice Command";
+        }
+        
+        // Process commands
+        function processCommand(command) {
+            const logDisplay = document.getElementById('logDisplay');
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            // Add user message to log
+            const userEntry = document.createElement('div');
+            userEntry.className = 'log-entry';
+            userEntry.innerHTML = `
+                <div class="user-message">${command}</div>
+                <div class="response-time">${timeString}</div>
+            `;
+            logDisplay.prepend(userEntry);
+            
+            // Process command and generate response
+            let response = "";
+            let action = null;
+            
+            command = command.toLowerCase();
+            
+            if (command.includes('play') && (command.includes('music') || command.includes('song'))) {
+                const song = command.replace('play', '').replace('music', '').replace('song', '').trim();
+                response = song ? `Playing "${song}" on YouTube` : "Playing music on YouTube";
+                action = () => simulateAction(`Playing: ${song || "music"}`);
+                showNotification("Starting playback...", "success");
+            }
+            else if (command.includes('time')) {
+                const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                response = `The current time is ${time}`;
+            }
+            else if (command.includes('date')) {
+                const date = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                response = `Today's date is ${date}`;
+            }
+            else if (command.includes('weather')) {
+                const conditions = ["Sunny", "Partly Cloudy", "Cloudy", "Rainy", "Stormy"];
+                const temp = Math.floor(Math.random() * 15 + 20);
+                const condition = conditions[Math.floor(Math.random() * conditions.length)];
+                response = `Current weather is ${condition} with a temperature of ${temp}°C`;
+                updateWeather(temp, condition);
+            }
+            else if (command.includes('call')) {
+                const contacts = {
+                    "ravi": "+1234567890",
+                    "abhi": "+1234567890",
+                    "abhishek": "+1234567890"
+                };
+                
+                let contactFound = false;
+                for (const [name, number] of Object.entries(contacts)) {
+                    if (command.includes(name)) {
+                        response = `Calling ${name} at ${number}`;
+                        action = () => simulateAction(`Dialing: ${number}`);
+                        contactFound = true;
+                        break;
+                    }
+                }
+                
+                if (!contactFound) {
+                    response = "Contact not found in directory";
+                }
+            }
+            else if (command.includes('who is')) {
+                const person = command.replace('who is', '').trim();
+                response = `Searching for information about ${person}...`;
+                action = () => simulateWikipediaSearch(person);
+            }
+            else if (command.includes('system status') || command.includes('diagnostic')) {
+                response = "Running system diagnostics... All systems operational.";
+                action = () => runDiagnostics();
+            }
+            else if (command.includes('hello') || command.includes('hey jarvis') || command.includes('hi')) {
+                const greetings = [
+                    "Hello! How may I assist you today?",
+                    "Good day! What can I do for you?",
+                    "Hello there! I'm at your service.",
+                    "Hi! Ready to help."
+                ];
+                response = greetings[Math.floor(Math.random() * greetings.length)];
+            }
+            else if (command.includes('thank')) {
+                response = "You're welcome. Is there anything else I can help you with?";
+            }
+            else if (command.includes('bye') || command.includes('exit') || command.includes('goodbye')) {
+                response = "Goodbye! Have a great day.";
+                action = () => setTimeout(() => showNotification("System standby", "info"), 1000);
+            }
+            else {
+                response = "I heard: \"" + command + "\". I can help with playing music, checking time, making calls, and more.";
+            }
+            
+            // Add J.A.R.V.I.S response to log
+            setTimeout(() => {
+                const responseEntry = document.createElement('div');
+                responseEntry.className = 'log-entry';
+                responseEntry.innerHTML = `
+                    <div class="jarvis-response">${response}</div>
+                    <div class="response-time">${timeString}</div>
+                `;
+                logDisplay.prepend(responseEntry);
+                
+                // Speak the response
+                speakResponse(response);
+                
+                // Execute any associated action
+                if (action) action();
+                
+                // Limit log entries
+                if (logDisplay.children.length > 20) {
+                    logDisplay.removeChild(logDisplay.lastChild);
+                }
+            }, 500);
+        }
+        
+        // Text-to-speech
+        function speakResponse(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                const voices = speechSynthesis.getVoices();
+                const maleVoice = voices.find(voice => 
+                    voice.name.includes('Male') || 
+                    voice.name.includes('Google UK English Male') ||
+                    voice.name.includes('Microsoft David')
+                );
+                
+                if (maleVoice) {
+                    utterance.voice = maleVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Simulate actions
+        function simulateAction(action) {
+            showNotification(action, "info");
+            console.log("Action simulated:", action);
+        }
+        
+        function simulateWikipediaSearch(person) {
+            setTimeout(() => {
+                const facts = {
+                    "elon musk": "Elon Reeve Musk is an entrepreneur and business magnate. He is the founder, CEO, and chief engineer of SpaceX; angel investor, CEO and product architect of Tesla, Inc.; founder of The Boring Company; and co-founder of Neuralink and OpenAI.",
+                    "tony stark": "Anthony Edward Stark, known as Tony Stark, is a fictional character primarily portrayed by Robert Downey Jr. in the Marvel Cinematic Universe. He is a genius inventor and billionaire industrialist who creates the Iron Man suit.",
+                    "albert einstein": "Albert Einstein was a German-born theoretical physicist, widely acknowledged to be one of the greatest and most influential physicists of all time.",
+                    "stephen hawking": "Stephen William Hawking was an English theoretical physicist, cosmologist, and author who was director of research at the Centre for Theoretical Cosmology at the University of Cambridge."
+                };
+                
+                const lowerPerson = person.toLowerCase();
+                const fact = facts[lowerPerson] || `${person} is a notable figure with significant contributions to their field.`;
+                
+                const logDisplay = document.getElementById('logDisplay');
+                const responseEntry = document.createElement('div');
+                responseEntry.className = 'log-entry';
+                responseEntry.innerHTML = `
+                    <div class="jarvis-response">${fact}</div>
+                    <div class="response-time">Information retrieved</div>
+                `;
+                logDisplay.prepend(responseEntry);
+                
+                speakResponse(fact.substring(0, 100) + "...");
+            }, 1500);
+        }
+        
+        function runDiagnostics() {
+            const diagnostics = [
+                "CPU: Normal",
+                "Memory: Optimal",
+                "Network: Stable",
+                "Security: All systems secure",
+                "Voice module: Operational",
+                "Database: Connected"
+            ];
+            
+            setTimeout(() => {
+                const logDisplay = document.getElementById('logDisplay');
+                diagnostics.forEach(diag => {
+                    const diagEntry = document.createElement('div');
+                    diagEntry.className = 'log-entry';
+                    diagEntry.style.marginBottom = '10px';
+                    diagEntry.innerHTML = `
+                        <div class="jarvis-response" style="color: #00ff00;">✓ ${diag}</div>
+                    `;
+                    logDisplay.prepend(diagEntry);
+                });
+                
+                const summaryEntry = document.createElement('div');
+                summaryEntry.className = 'log-entry';
+                summaryEntry.innerHTML = `
+                    <div class="jarvis-response">All systems are functioning within normal parameters.</div>
+                    <div class="response-time">Diagnostic complete</div>
+                `;
+                logDisplay.prepend(summaryEntry);
+                
+                speakResponse("Diagnostics complete. All systems operational.");
+            }, 1000);
+        }
+        
+        // Update weather display
+        function updateWeather(temp, condition) {
+            document.getElementById('temperature').textContent = `${temp}°C`;
+            document.getElementById('weatherCondition').textContent = condition;
+            
+            const iconMap = {
+                "Sunny": "fas fa-sun",
+                "Partly Cloudy": "fas fa-cloud-sun",
+                "Cloudy": "fas fa-cloud",
+                "Rainy": "fas fa-cloud-rain",
+                "Stormy": "fas fa-bolt"
+            };
+            
+            const iconClass = iconMap[condition] || "fas fa-cloud-sun";
+            document.getElementById('weatherIcon').innerHTML = `<i class="${iconClass}" style="font-size: 3rem; color: var(--jarvis-blue);"></i>`;
+        }
+        
+        // Show notification
+        function showNotification(message, type = "info") {
+            const toast = document.getElementById('notificationToast');
+            const messageElement = document.getElementById('notificationMessage');
+            
+            messageElement.textContent = message;
+            
+            // Set color based on type
+            const borderColors = {
+                "info": "var(--jarvis-blue)",
+                "success": "#00ff00",
+                "error": "#ff0000",
+                "warning": "#ffff00"
+            };
+            
+            toast.style.borderLeftColor = borderColors[type] || borderColors.info;
+            
+            // Show toast
+            toast.style.display = 'block';
+            toast.style.animation = 'fadeIn 0.3s';
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 300);
+            }, 3000);
+        }
+        
+        // Clear log
+        function clearLog() {
+            document.getElementById('logDisplay').innerHTML = `
+                <div class="log-entry">
+                    <div class="user-message">System Initialization</div>
+                    <div class="jarvis-response">Hello, I am J.A.R.V.I.S. Online and ready. How may I assist you today?</div>
+                    <div class="response-time">System Startup</div>
+                </div>
+            `;
+            showNotification("Communication log cleared", "info");
+        }
+        
+        // Run command from button
+        function runCommand(command) {
+            processCommand(command);
+        }
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            initFloatingElements();
+            initVoiceRecognition();
+            
+            // Update time every second
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Add click event to J.A.R.V.I.S eye
+            document.getElementById('jarvisEye').addEventListener('click', toggleListening);
+            
+            // Add animation to audio visualizer bars
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach((bar, index) => {
+                bar.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // Welcome message
+            setTimeout(() => {
+                speakResponse("J.A.R.V.I.S online. All systems operational.");
+            }, 1000);
+        });
+        
+        // Add CSS for fade animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
